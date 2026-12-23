@@ -1,0 +1,1054 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Подготовка к зачёту: ВОВ и ВМВ — Карточки, Хронология, Конспект</title>
+  <!-- Tailwind CSS -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <!-- Шрифт Inter -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <style>
+    body {
+      font-family: 'Inter', -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      background-color: #0f172a;
+      color: #f8fafc;
+    }
+
+    /* 3D-анимация переворота карточки */
+    .perspective-1000 {
+      perspective: 1000px;
+    }
+    .flip-inner {
+      position: relative;
+      width: 100%;
+      height: 100%;
+      transition: transform 0.55s cubic-bezier(0.22, 1, 0.36, 1);
+      transform-style: preserve-3d;
+    }
+    .flip-inner.is-flipped {
+      transform: rotateY(180deg);
+    }
+    .flip-face {
+      position: absolute;
+      inset: 0;
+      backface-visibility: hidden;
+      -webkit-backface-visibility: hidden;
+    }
+    .flip-back {
+      transform: rotateY(180deg);
+    }
+
+    /* Состояния перетаскивания в хронологии */
+    .dragging {
+      opacity: 0.45;
+      transform: scale(0.98);
+      border-color: #38bdf8 !important;
+    }
+    .drag-over {
+      border-color: #38bdf8 !important;
+      background-color: rgba(56, 189, 248, 0.12) !important;
+    }
+
+    /* Плавный скроллбар */
+    ::-webkit-scrollbar {
+      width: 8px;
+      height: 8px;
+    }
+    ::-webkit-scrollbar-track {
+      background: #0f172a;
+    }
+    ::-webkit-scrollbar-thumb {
+      background: #334155;
+      border-radius: 4px;
+    }
+    ::-webkit-scrollbar-thumb:hover {
+      background: #475569;
+    }
+  </style>
+</head>
+<body class="min-h-screen flex flex-col items-center px-3 sm:px-5 py-6 sm:py-10">
+
+  <!-- Основной контейнер -->
+  <div class="w-full max-w-4xl">
+
+    <!-- Шапка -->
+    <header class="text-center mb-7">
+      <div class="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-sky-500/10 border border-sky-500/30 text-sky-400 text-xs font-semibold tracking-wide uppercase mb-3">
+        1939–1945 • Полный тренажёр к зачёту
+      </div>
+      <h1 class="text-2xl sm:text-3xl font-extrabold text-white tracking-tight">
+        Подготовка к зачёту: ВОВ и ВМВ
+      </h1>
+      <p class="text-slate-400 text-sm sm:text-base mt-1.5">
+        Карточки, Хронология, Конспект и Мини-тест
+      </p>
+    </header>
+
+    <!-- Навигационные вкладки (4 вкладки) -->
+    <nav class="flex flex-wrap justify-center gap-2 sm:gap-2.5 mb-7" aria-label="Режимы работы">
+      <button id="tab-flashcards" onclick="switchTab('flashcards')"
+        class="px-3.5 sm:px-5 py-2.5 rounded-xl text-sm font-semibold transition-all border border-sky-400 bg-sky-400 text-slate-950 shadow-lg shadow-sky-500/20">
+        🗂 Карточки
+      </button>
+      <button id="tab-chrono" onclick="switchTab('chrono')"
+        class="px-3.5 sm:px-5 py-2.5 rounded-xl text-sm font-semibold transition-all border border-slate-700 bg-slate-800 text-slate-300 hover:bg-slate-700 hover:text-white">
+        ⏱ Хронология
+      </button>
+      <button id="tab-notes" onclick="switchTab('notes')"
+        class="px-3.5 sm:px-5 py-2.5 rounded-xl text-sm font-semibold transition-all border border-slate-700 bg-slate-800 text-slate-300 hover:bg-slate-700 hover:text-white">
+        📖 Конспект и шпаргалка
+      </button>
+      <button id="tab-quiz" onclick="switchTab('quiz')"
+        class="px-3.5 sm:px-5 py-2.5 rounded-xl text-sm font-semibold transition-all border border-slate-700 bg-slate-800 text-slate-300 hover:bg-slate-700 hover:text-white">
+        📝 Мини-тест
+      </button>
+    </nav>
+
+    <!-- ========================================== -->
+    <!-- ВКЛАДКА 1: КАРТОЧКИ                        -->
+    <!-- ========================================== -->
+    <section id="section-flashcards" class="space-y-5">
+
+      <!-- Фильтр по темам -->
+      <div id="fc-topic-filters" class="flex flex-wrap justify-center gap-2"></div>
+
+      <!-- Панель статистики и прогресса -->
+      <div class="bg-slate-800 border border-slate-700 rounded-2xl p-4 sm:p-5 shadow-xl">
+        <div class="flex flex-wrap items-center justify-between gap-3 mb-3">
+          <div class="text-sm text-slate-300">
+            Карточка <span id="fc-current" class="font-bold text-white">1</span> из <span id="fc-total" class="font-bold text-white">0</span>
+          </div>
+          <div class="flex items-center gap-3">
+            <span class="text-xs sm:text-sm text-slate-400">
+              Запомнил: <span id="fc-learned-count" class="font-bold text-emerald-400">0</span>
+            </span>
+            <span class="text-xs sm:text-sm text-slate-400">
+              Повторить: <span id="fc-repeat-count" class="font-bold text-amber-400">0</span>
+            </span>
+          </div>
+        </div>
+        <!-- Прогресс-бар -->
+        <div class="w-full h-2.5 bg-slate-900 rounded-full overflow-hidden">
+          <div id="fc-progress-bar" class="h-full bg-gradient-to-r from-sky-400 to-emerald-400 transition-all duration-300" style="width: 0%;"></div>
+        </div>
+        <div class="flex flex-wrap items-center justify-between gap-2 mt-3.5 pt-3 border-t border-slate-700/70">
+          <span class="text-xs text-slate-400">Нажмите на карточку или кнопку «Показать ответ»</span>
+          <div class="flex gap-2">
+            <button onclick="shuffleCards()"
+              class="px-3 py-1.5 rounded-lg text-xs font-semibold bg-slate-900 text-slate-300 border border-slate-700 hover:border-sky-400 hover:text-sky-300 transition-all">
+              🔀 Перемешать
+            </button>
+            <button onclick="resetCardProgress()"
+              class="px-3 py-1.5 rounded-lg text-xs font-semibold bg-slate-900 text-slate-400 border border-slate-700 hover:border-red-400 hover:text-red-300 transition-all">
+              ↺ Сброс прогресса
+            </button>
+          </div>
+        </div>
+      </div>
+
+      <!-- 3D-карточка -->
+      <div class="perspective-1000 w-full h-80 sm:h-80 cursor-pointer select-none" onclick="flipFlashcard()">
+        <div id="fc-inner" class="flip-inner">
+
+          <!-- Лицевая сторона -->
+          <div class="flip-face bg-slate-800 border-2 border-slate-700 hover:border-sky-400/60 rounded-2xl p-6 sm:p-8 flex flex-col justify-between items-center text-center shadow-2xl transition-colors">
+            <div class="flex items-center justify-between w-full gap-2">
+              <span id="fc-topic-badge" class="px-3 py-1 rounded-lg bg-sky-500/15 text-sky-300 text-xs font-semibold">
+                Тема
+              </span>
+              <span id="fc-status-badge" class="hidden px-2.5 py-1 rounded-lg text-xs font-semibold"></span>
+            </div>
+
+            <div class="my-auto px-2 overflow-y-auto max-h-44">
+              <div id="fc-front-text" class="text-lg sm:text-2xl font-bold text-white leading-snug">
+                Загрузка...
+              </div>
+            </div>
+
+            <div class="text-xs sm:text-sm text-slate-400">
+              👆 Нажмите, чтобы перевернуть
+            </div>
+          </div>
+
+          <!-- Обратная сторона -->
+          <div class="flip-face flip-back bg-gradient-to-br from-slate-800 to-slate-900 border-2 border-emerald-500/50 rounded-2xl p-6 sm:p-8 flex flex-col justify-between items-center text-center shadow-2xl">
+            <div class="flex items-center justify-between w-full gap-2">
+              <span class="px-3 py-1 rounded-lg bg-emerald-500/15 text-emerald-300 text-xs font-semibold">
+                Ответ
+              </span>
+              <span id="fc-back-topic" class="text-xs text-slate-400 font-medium truncate">Тема</span>
+            </div>
+
+            <div class="my-auto px-2 overflow-y-auto max-h-48">
+              <div id="fc-back-text" class="text-lg sm:text-xl font-extrabold text-emerald-300 leading-snug">
+                Ответ
+              </div>
+              <div id="fc-back-note" class="mt-3 px-3.5 py-2 rounded-xl bg-amber-500/10 border border-amber-500/30 text-amber-200 text-xs sm:text-sm leading-relaxed hidden"></div>
+            </div>
+
+            <div class="text-xs sm:text-sm text-slate-400">
+              Отметьте результат ниже
+            </div>
+          </div>
+
+        </div>
+      </div>
+
+      <!-- Кнопки управления карточкой -->
+      <div class="grid grid-cols-3 gap-2 sm:gap-3">
+        <button onclick="prevCard()"
+          class="px-3 sm:px-4 py-3 rounded-xl font-semibold text-xs sm:text-sm bg-slate-800 text-slate-200 border border-slate-700 hover:bg-slate-700 transition-all">
+          ← Предыдущая
+        </button>
+        <button onclick="flipFlashcard()"
+          class="px-3 sm:px-4 py-3 rounded-xl font-bold text-xs sm:text-sm bg-sky-500 text-slate-950 hover:bg-sky-400 transition-all shadow-lg shadow-sky-500/20">
+          Показать ответ
+        </button>
+        <button onclick="nextCard()"
+          class="px-3 sm:px-4 py-3 rounded-xl font-semibold text-xs sm:text-sm bg-slate-800 text-slate-200 border border-slate-700 hover:bg-slate-700 transition-all">
+          Следующая →
+        </button>
+      </div>
+
+      <!-- Кнопки отслеживания -->
+      <div class="flex justify-center gap-3">
+        <button onclick="markCard('learned')"
+          class="flex-1 sm:flex-initial sm:min-w-[160px] px-5 py-3 rounded-xl font-bold text-sm bg-emerald-500/15 text-emerald-300 border border-emerald-500/40 hover:bg-emerald-500/25 transition-all">
+          ✓ Запомнил
+        </button>
+        <button onclick="markCard('repeat')"
+          class="flex-1 sm:flex-initial sm:min-w-[160px] px-5 py-3 rounded-xl font-bold text-sm bg-amber-500/15 text-amber-300 border border-amber-500/40 hover:bg-amber-500/25 transition-all">
+          ↻ Повторить
+        </button>
+      </div>
+    </section>
+
+    <!-- ========================================== -->
+    <!-- ВКЛАДКА 2: ХРОНОЛОГИЯ                      -->
+    <!-- ========================================== -->
+    <section id="section-chrono" class="hidden space-y-5">
+
+      <!-- Панель выбора режима -->
+      <div class="bg-slate-800 border border-slate-700 rounded-2xl p-4 sm:p-5 shadow-xl space-y-4">
+        <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+          <div>
+            <h2 class="text-base sm:text-lg font-bold text-white">Расставьте события в хронологическом порядке</h2>
+            <p class="text-xs sm:text-sm text-slate-400 mt-0.5">
+              Перетаскивайте карточки мышью или нажимайте <span class="text-sky-300 font-semibold">▲ / ▼</span> на телефоне
+            </p>
+          </div>
+          <select id="chrono-mode-select" onchange="setChronoMode(this.value)"
+            class="px-3.5 py-2.5 rounded-xl bg-slate-900 border border-slate-700 text-white text-sm font-medium focus:outline-none focus:border-sky-400">
+            <option value="main14">Основные даты ВОВ (14 событий)</option>
+            <option value="barbarossa">План Барбаросса и 1941 г.</option>
+            <option value="ww2stages">Этапы ВМВ (5 этапов)</option>
+            <option value="vovstages">Этапы ВОВ (4 этапа)</option>
+            <option value="mix7">Случайный микс из 7 событий</option>
+          </select>
+        </div>
+
+        <!-- Результат проверки -->
+        <div id="chrono-result" class="hidden p-3.5 rounded-xl border text-sm sm:text-base font-semibold text-center"></div>
+      </div>
+
+      <!-- Список перетаскиваемых событий -->
+      <div id="chrono-list" class="space-y-2.5"></div>
+
+      <!-- Кнопки действий -->
+      <div class="flex flex-wrap items-center justify-center gap-2.5 sm:gap-3 pt-1">
+        <button onclick="checkChronoOrder()"
+          class="px-5 py-3 rounded-xl font-bold text-sm sm:text-base bg-sky-500 text-slate-950 hover:bg-sky-400 shadow-lg shadow-sky-500/20 transition-all">
+          Проверить порядок
+        </button>
+        <button onclick="newChronoTask()"
+          class="px-4 py-3 rounded-xl font-semibold text-sm sm:text-base bg-amber-500/15 text-amber-300 border border-amber-500/40 hover:bg-amber-500/25 transition-all">
+          Перемешать заново
+        </button>
+        <button onclick="showCorrectChrono()"
+          class="px-4 py-3 rounded-xl font-semibold text-sm sm:text-base bg-slate-800 text-slate-200 border border-slate-700 hover:bg-slate-700 transition-all">
+          Показать правильный порядок
+        </button>
+      </div>
+    </section>
+
+    <!-- ========================================== -->
+    <!-- ВКЛАДКА 3: КОНСПЕКТ И ШПАРГАЛКА            -->
+    <!-- ========================================== -->
+    <section id="section-notes" class="hidden space-y-5">
+      <div class="relative">
+        <input id="notes-search" type="text" oninput="renderNotes()"
+          placeholder="🔍 Поиск по конспекту (дата, операция, гетто, Барбаросса, Минск, Тростенец...)"
+          class="w-full px-4 py-3.5 rounded-xl bg-slate-800 border border-slate-700 text-white placeholder-slate-400 focus:outline-none focus:border-sky-400 transition-colors text-sm sm:text-base">
+      </div>
+      <div id="notes-container" class="space-y-4"></div>
+    </section>
+
+    <!-- ========================================== -->
+    <!-- ВКЛАДКА 4: МИНИ-ТЕСТ                       -->
+    <!-- ========================================== -->
+    <section id="section-quiz" class="hidden space-y-5">
+
+      <div class="bg-slate-800 border border-slate-700 rounded-2xl p-4 sm:p-5 shadow-xl">
+        <div class="flex flex-wrap items-center justify-between gap-3 mb-3">
+          <div class="text-sm text-slate-300">
+            Вопрос <span id="qz-index" class="font-bold text-white">1</span> / <span id="qz-total" class="font-bold text-white">0</span>
+          </div>
+          <div class="flex items-center gap-4 text-sm">
+            <span class="text-slate-400">Верно: <strong id="qz-correct" class="text-emerald-400">0</strong></span>
+            <span class="text-slate-400">Ошибок: <strong id="qz-wrong" class="text-red-400">0</strong></span>
+          </div>
+        </div>
+        <div class="w-full h-2.5 bg-slate-900 rounded-full overflow-hidden">
+          <div id="qz-progress" class="h-full bg-sky-400 transition-all duration-300" style="width: 0%;"></div>
+        </div>
+      </div>
+
+      <div class="bg-slate-800 border border-slate-700 rounded-2xl p-5 sm:p-7 shadow-2xl">
+        <span id="qz-topic" class="inline-block px-3 py-1 rounded-lg bg-sky-500/15 text-sky-300 text-xs font-semibold mb-3">
+          Тема
+        </span>
+        <div id="qz-question" class="text-lg sm:text-xl font-bold text-white leading-snug mb-5">
+          Загрузка...
+        </div>
+        <div id="qz-options" class="space-y-2.5"></div>
+        <div id="qz-explanation" class="hidden mt-5 p-4 rounded-xl bg-amber-500/10 border border-amber-500/30 text-amber-200 text-sm leading-relaxed"></div>
+
+        <div class="flex flex-wrap items-center justify-between gap-3 mt-6 pt-4 border-t border-slate-700/70">
+          <button onclick="startQuiz()"
+            class="px-4 py-2.5 rounded-xl font-semibold text-sm bg-slate-900 text-slate-300 border border-slate-700 hover:bg-slate-700 transition-all">
+            ↺ Начать заново
+          </button>
+          <button id="qz-next-btn" onclick="nextQuizQuestion()"
+            class="hidden px-5 py-2.5 rounded-xl font-bold text-sm bg-sky-500 text-slate-950 hover:bg-sky-400 transition-all">
+            Следующий вопрос →
+          </button>
+        </div>
+      </div>
+    </section>
+
+  </div>
+
+  <script>
+    // ========================================================
+    // 1. БАЗА ДАННЫХ: КАРТОЧКИ (по 4 темам)
+    // ========================================================
+    const FLASHCARDS = [
+      // Основные даты
+      { id: 'd1', topic: 'Основные даты', q: 'Начало Великой Отечественной войны', a: '22 июня 1941 г.', note: '' },
+      { id: 'd2', topic: 'Основные даты', q: 'Смоленское сражение (срыв плана молниеносной войны)', a: '10 июля — 10 сентября 1941 г.', note: '' },
+      { id: 'd3', topic: 'Основные даты', q: 'Начало блокады Ленинграда', a: '8 сентября 1941 г.', note: '' },
+      { id: 'd4', topic: 'Основные даты', q: 'Битва за Москву', a: '30 сентября 1941 г. — 20 апреля 1942 г.', note: '' },
+      { id: 'd5', topic: 'Основные даты', q: 'Контрнаступление под Москвой', a: '5–6 декабря 1941 г.', note: 'Примечание: в конспекте была опечатка «1942», верно — 1941 г.' },
+      { id: 'd6', topic: 'Основные даты', q: 'Сталинградская битва', a: '17 июля 1942 г. — 2 февраля 1943 г.', note: '' },
+      { id: 'd7', topic: 'Основные даты', q: 'Прорыв блокады Ленинграда', a: '18 января 1943 г.', note: '' },
+      { id: 'd8', topic: 'Основные даты', q: 'Завершение Сталинградской битвы', a: '2 февраля 1943 г.', note: '' },
+      { id: 'd9', topic: 'Основные даты', q: 'Курская битва', a: '5 июля — 23 августа 1943 г.', note: '' },
+      { id: 'd10', topic: 'Основные даты', q: 'Освобождение Орла и Белгорода', a: '5 августа 1943 г.', note: '' },
+      { id: 'd11', topic: 'Основные даты', q: 'Полное снятие блокады Ленинграда', a: '27 января 1944 г.', note: '' },
+      { id: 'd12', topic: 'Основные даты', q: 'Операция «Багратион» (3 июля освобождён Минск)', a: '23 июня — 29 августа 1944 г.', note: '' },
+      { id: 'd13', topic: 'Основные даты', q: 'Берлинская наступательная операция', a: '16 апреля — 8 мая 1945 г.', note: '' },
+      { id: 'd14', topic: 'Основные даты', q: 'Капитуляция Японии (окончание Второй мировой войны)', a: '2 сентября 1945 г.', note: '' },
+
+      // Барбаросса и 1941
+      { id: 'b1', topic: 'Барбаросса и 1941', q: 'Когда Германия утвердила Директиву № 21 (план «Барбаросса»)?', a: '18 декабря 1940 г.', note: 'Рассчитывали разгромить СССР за 9–17 недель до линии Архангельск — Волга — Астрахань.' },
+      { id: 'b2', topic: 'Барбаросса и 1941', q: 'Какие силы вермахта стянули к западным границам СССР?', a: '190 дивизий (5,5 млн человек), 3 группы армий', note: '«Север» (на Ленинград), «Юг» (на Киев и Донбасс), «Центр» (через Беларусь на Москву).' },
+      { id: 'b3', topic: 'Барбаросса и 1941', q: 'Что предусматривал «Приказ о комиссарах»?', a: 'Немедленно расстреливать захваченных советских политработников на месте.', note: '' },
+      { id: 'b4', topic: 'Барбаросса и 1941', q: 'В чём суть «Плана голода»?', a: 'Изъять продовольствие из зернопроизводящих районов Украины и южной России для снабжения немецкой армии и населения.', note: '' },
+      { id: 'b5', topic: 'Барбаросса и 1941', q: 'Почему нападение на СССР перенесли с 15 мая на 22 июня 1941 г.?', a: 'Из-за Балканской кампании.', note: '' },
+      { id: 'b6', topic: 'Барбаросса и 1941', q: 'Сколько самолётов потеряла советская авиация в первый день войны (22 июня 1941 г.)?', a: 'Около 1200 самолётов', note: 'Главный удар группы армий «Центр» пришёлся по Беларуси.' },
+      { id: 'b7', topic: 'Барбаросса и 1941', q: 'Кто командовал войсками Западного фронта в июне 1941 г.?', a: 'Д.Г. Павлов', note: 'Войска попали в глубокие котлы под Белостоком и Минском; тяжёлые бои шли у Гродно и Кобрина.' },
+      { id: 'b8', topic: 'Барбаросса и 1941', q: 'Когда пал Минск в начале войны?', a: '28 июня 1941 г.', note: 'В конспекте была опечатка «28 июля 1941», верно — 28 июня 1941 г.' },
+      { id: 'b9', topic: 'Барбаросса и 1941', q: 'Периоды обороны Брестской крепости', a: '22–30 июня 1941 г. — организованная оборона; до конца июля — сопротивление разрозненных групп.', note: '' },
+
+      // Периодизация ВМВ и ВОВ
+      { id: 'p1', topic: 'Периодизация ВМВ и ВОВ', q: 'Хронологические рамки и число стран-участниц Второй мировой войны', a: '1 сентября 1939 — 2 сентября 1945 г., 61 государство, 5 этапов.', note: '' },
+      { id: 'p2', topic: 'Периодизация ВМВ и ВОВ', q: '1-й этап ВМВ: Захваты Германии в Европе', a: '1 сентября 1939 — 21 июня 1941 г.', note: 'Польша, Дания, Норвегия; перемирие Франции 22 июня 1940 г.; ввод войск СССР в Восточную Польшу.' },
+      { id: 'p3', topic: 'Периодизация ВМВ и ВОВ', q: '2-й этап ВМВ: Расширение войны и срыв блицкрига', a: '22 июня 1941 — 18 ноября 1942 г.', note: 'Нападение на СССР, блокада Ленинграда, битва за Москву, Пёрл-Харбор, начало Сталинграда.' },
+      { id: 'p4', topic: 'Периодизация ВМВ и ВОВ', q: '3-й этап ВМВ: Коренной перелом', a: '19 ноября 1942 — 31 декабря 1943 г.', note: 'Завершение Сталинградской битвы, Курская битва, освобождение Орла и Белгорода.' },
+      { id: 'p5', topic: 'Периодизация ВМВ и ВОВ', q: '4-й этап ВМВ: Разгром Германии', a: '1 января 1944 — 9 мая 1945 г.', note: 'Снятие блокады Ленинграда, «Оверлорд» (6.06.1944), «Багратион», Париж (25.08.1944), Освенцим (27.01.1945), Берлин, капитуляция.' },
+      { id: 'p6', topic: 'Периодизация ВМВ и ВОВ', q: '5-й этап ВМВ: Капитуляция Японии', a: 'До 2 сентября 1945 г.', note: '6.08 — Хиросима, 8.08 — СССР объявил войну Японии, 9.08 — Нагасаки, 2.09 — капитуляция Японии.' },
+      { id: 'p7', topic: 'Периодизация ВМВ и ВОВ', q: 'Сколько этапов в периодизации Великой Отечественной войны?', a: '4 этапа (22 июня 1941 — 9 мая 1945 г.)', note: '1) Начальный (до 18.11.1942); 2) Коренной перелом (до 31.12.1943); 3) Освобождение СССР (1944); 4) Завершающий (1945).' },
+      { id: 'p8', topic: 'Периодизация ВМВ и ВОВ', q: 'Когда была проведена операция «Оверлорд» (высадка союзников) и освобождён Париж?', a: '«Оверлорд» — 6 июня 1944 г.; Париж — 25 августа 1944 г.', note: '' },
+      { id: 'p9', topic: 'Периодизация ВМВ и ВОВ', q: 'Когда был освобождён Освенцим?', a: '27 января 1945 г.', note: '' },
+
+      // Геноцид и Холокост
+      { id: 'g1', topic: 'Геноцид и Холокост', q: 'Что такое геноцид?', a: 'Уничтожение группы людей по национальным, этническим, религиозным или политическим признакам.', note: 'Нацисты проводили против евреев, цыган, мирных жителей и советских военнопленных.' },
+      { id: 'g2', topic: 'Геноцид и Холокост', q: 'Что такое Холокост?', a: 'Уничтожение евреев (сжигали, морили голодом, расстреливали, травили газом, использовали газвагены).', note: '' },
+      { id: 'g3', topic: 'Геноцид и Холокост', q: 'Что такое гетто и сколько их было в Беларуси?', a: 'Изолированная часть города для насильственного переселения и уничтожения евреев. В Беларуси — свыше 200 гетто.', note: 'Известные: Минское («Яма»), Брестское, Витебское, Барановичское (ул. Лисина, Гагарина, Богдановича, Царюка).' },
+      { id: 'g4', topic: 'Геноцид и Холокост', q: 'Крупнейшие лагеря военнопленных в Беларуси', a: 'Шталаг-352 и Дулаг-131', note: 'Всего в лагерях военнопленных погибло свыше 1 млн пленных.' },
+      { id: 'g5', topic: 'Геноцид и Холокост', q: 'Сколько жертв погибло в лагере смерти Тростенец?', a: '206 тыс. жертв', note: '' },
+      { id: 'g6', topic: 'Геноцид и Холокост', q: 'Когда деревня Хатынь была сожжена вместе с жителями?', a: '22 марта 1943 г.', note: '' },
+      { id: 'g7', topic: 'Геноцид и Холокост', q: 'Общие потери Беларуси в годы войны', a: 'Около 3 млн человек', note: '' },
+      { id: 'g8', topic: 'Геноцид и Холокост', q: 'Когда принят Закон РБ «О геноциде белорусского народа»?', a: '5 января 2022 г.', note: '' }
+    ];
+
+    // ========================================================
+    // 2. ДАННЫЕ ДЛЯ ХРОНОЛОГИИ (5 режимов)
+    // ========================================================
+    const CHRONO_DATASETS = {
+      main14: [
+        { id: 1, date: "22 июня 1941 г.", text: "Начало Великой Отечественной войны" },
+        { id: 2, date: "10 июля — 10 сентября 1941 г.", text: "Смоленское сражение (срыв плана молниеносной войны)" },
+        { id: 3, date: "8 сентября 1941 г.", text: "Начало блокады Ленинграда" },
+        { id: 4, date: "30 сентября 1941 г. — 20 апреля 1942 г.", text: "Битва за Москву" },
+        { id: 5, date: "5–6 декабря 1941 г.", text: "Контрнаступление под Москвой (исправлено с «1942»)" },
+        { id: 6, date: "17 июля 1942 г. — 2 февраля 1943 г.", text: "Сталинградская битва" },
+        { id: 7, date: "18 января 1943 г.", text: "Прорыв блокады Ленинграда" },
+        { id: 8, date: "2 февраля 1943 г.", text: "Завершение Сталинградской битвы" },
+        { id: 9, date: "5 июля — 23 августа 1943 г.", text: "Курская битва" },
+        { id: 10, date: "5 августа 1943 г.", text: "Освобождение Орла и Белгорода" },
+        { id: 11, date: "27 января 1944 г.", text: "Полное снятие блокады Ленинграда" },
+        { id: 12, date: "23 июня — 29 августа 1944 г.", text: "Операция «Багратион» (3 июля освобождён Минск)" },
+        { id: 13, date: "16 апреля — 8 мая 1945 г.", text: "Берлинская наступательная операция" },
+        { id: 14, date: "2 сентября 1945 г.", text: "Капитуляция Японии (окончание Второй мировой войны)" }
+      ],
+      barbarossa: [
+        { id: 1, date: "18 декабря 1940 г.", text: "Утверждение Директивы № 21 (план «Барбаросса»)" },
+        { id: 2, date: "15 мая 1941 г.", text: "Первоначальная дата нападения (перенесена из-за Балканской кампании)" },
+        { id: 3, date: "22 июня 1941 г.", text: "Нападение Германии на СССР; потеря ~1200 самолётов" },
+        { id: 4, date: "28 июня 1941 г.", text: "Падение Минска (в конспекте опечатка «28 июля»)" },
+        { id: 5, date: "22–30 июня 1941 г.", text: "Организованная оборона Брестской крепости" },
+        { id: 6, date: "10 июля — 10 сентября 1941 г.", text: "Смоленское сражение" },
+        { id: 7, date: "8 сентября 1941 г.", text: "Начало блокады Ленинграда" },
+        { id: 8, date: "5–6 декабря 1941 г.", text: "Контрнаступление под Москвой" }
+      ],
+      ww2stages: [
+        { id: 1, date: "1 сентября 1939 — 21 июня 1941", text: "Этап 1: Захваты Германии в Европе" },
+        { id: 2, date: "22 июня 1941 — 18 ноября 1942", text: "Этап 2: Расширение войны и срыв блицкрига" },
+        { id: 3, date: "19 ноября 1942 — 31 декабря 1943", text: "Этап 3: Коренной перелом" },
+        { id: 4, date: "1 января 1944 — 9 мая 1945", text: "Этап 4: Разгром Германии" },
+        { id: 5, date: "до 2 сентября 1945", text: "Этап 5: Капитуляция Японии" }
+      ],
+      vovstages: [
+        { id: 1, date: "22 июня 1941 — 18 ноября 1942", text: "Этап 1: Начальный" },
+        { id: 2, date: "19 ноября 1942 — 31 декабря 1943", text: "Этап 2: Коренной перелом" },
+        { id: 3, date: "1944 г.", text: "Этап 3: Полное освобождение СССР" },
+        { id: 4, date: "1945 г.", text: "Этап 4: Завершающий этап" }
+      ]
+    };
+
+    // ========================================================
+    // 3. ДАННЫЕ ДЛЯ КОНСПЕКТА И ШПАРГАЛКИ (все 5 разделов)
+    // ========================================================
+    const NOTES_SECTIONS = [
+      {
+        title: "Раздел 1. Основные даты ВОВ",
+        items: [
+          "22 июня 1941 г. — Начало Великой Отечественной войны",
+          "10 июля — 10 сентября 1941 г. — Смоленское сражение (срыв плана молниеносной войны)",
+          "8 сентября 1941 г. — Начало блокады Ленинграда",
+          "30 сентября 1941 г. — 20 апреля 1942 г. — Битва за Москву",
+          "5–6 декабря 1941 г. — Контрнаступление под Москвой <span class='text-amber-300 text-xs font-medium'>(исправлена опечатка конспекта «1942»)</span>",
+          "17 июля 1942 г. — 2 февраля 1943 г. — Сталинградская битва",
+          "18 января 1943 г. — Прорыв блокады Ленинграда",
+          "2 февраля 1943 г. — Завершение Сталинградской битвы",
+          "5 июля — 23 августа 1943 г. — Курская битва",
+          "5 августа 1943 г. — Освобождение Орла и Белгорода",
+          "27 января 1944 г. — Полное снятие блокады Ленинграда",
+          "23 июня — 29 августа 1944 г. — Операция «Багратион» (3 июля освобождён Минск)",
+          "16 апреля — 8 мая 1945 г. — Берлинская наступательная операция",
+          "2 сентября 1945 г. — Капитуляция Японии (окончание Второй мировой войны)"
+        ]
+      },
+      {
+        title: "Раздел 2. План «Барбаросса»",
+        items: [
+          "18 декабря 1940 г. — Германия утвердила Директиву № 21 (план «Барбаросса»), рассчитывая разгромить СССР за 9–17 недель до линии Архангельск — Волга — Астрахань.",
+          "Силы вермахта у западных границ: 190 дивизий (5,5 млн человек), 3 группы армий: «Север» (на Ленинград), «Юг» (на Киев и Донбасс), «Центр» (через Беларусь на Москву).",
+          "«Приказ о комиссарах» — немедленно расстреливать захваченных советских политработников на месте.",
+          "«План голода» — изъять продовольствие из зернопроизводящих районов Украины и южной России для снабжения немецкой армии и населения.",
+          "Из-за Балканской кампании нападение перенесли с 15 мая на 22 июня 1941 г."
+        ]
+      },
+      {
+        title: "Раздел 3. Оборона Брестской крепости и пограничные бои в Беларуси",
+        items: [
+          "22 июня 1941 г. — Германия без объявления войны напала на СССР. Главный удар группы армий «Центр» пришёлся по Беларуси.",
+          "Потери первого дня: советская авиация потеряла около 1200 самолётов.",
+          "Войска Западного фронта под командованием Д.Г. Павлова попали в глубокие котлы под Белостоком и Минском. Тяжёлые бои шли у Гродно и Кобрина.",
+          "Падение Минска: 28 июня 1941 г. <span class='text-amber-300 text-xs font-medium'>(исправлена опечатка конспекта «28 июля 1941»)</span>.",
+          "Оборона Брестской крепости: 22–30 июня 1941 г. — период организованной обороны; после 30 июня до конца июля — сопротивление разрозненных групп."
+        ]
+      },
+      {
+        title: "Раздел 4. Периодизация ВМВ и ВОВ",
+        items: [
+          "<strong class='text-sky-300'>Вторая мировая война</strong> (1 сентября 1939 — 2 сентября 1945 г., 61 государство, 5 этапов):",
+          "1. Захваты Германии в Европе (1 сентября 1939 — 21 июня 1941): нападение Германии на Польшу, объявление войны Великобританией и Францией, ввод войск СССР в Восточную Польшу, вторжение в Данию и Норвегию, капитуляция/перемирие Франции 22 июня 1940 г.",
+          "2. Расширение войны и срыв блицкрига (22 июня 1941 — 18 ноября 1942): нападение на СССР, блокада Ленинграда (8.09.1941), битва за Москву (30.09.1941–20.04.1942), удар Японии по Пёрл-Харбору, начало Сталинградской битвы (17.07.1942).",
+          "3. Коренной перелом (19 ноября 1942 — 31 декабря 1943): завершение Сталинградской битвы (2.02.1943), Курская битва (5.07–23.08.1943), освобождение Орла и Белгорода (5.08.1943).",
+          "4. Разгром Германии (1 января 1944 — 9 мая 1945): снятие блокады Ленинграда (27.01.1944), операция «Оверлорд» (6.06.1944), «Багратион» (23.06–29.08.1944), освобождение Минска (3.07.1944), освобождение Парижа (25.08.1944), зимнее наступление и освобождение Освенцима (27.01.1945), Берлинская операция (16.04–8.05.1945), капитуляция Германии 7 мая перед западными союзниками и 8/9 мая перед СССР.",
+          "5. Капитуляция Японии (до 2 сентября 1945): 6 августа 1945 — атомная бомба на Хиросиму; 8 августа 1945 — СССР объявил войну Японии; 9 августа 1945 — атомная бомба на Нагасаки; 2 сентября 1945 — капитуляция Японии.",
+          "<strong class='text-sky-300 mt-2 block'>Великая Отечественная война</strong> (22 июня 1941 — 9 мая 1945 г., 4 этапа):",
+          "1. Начальный (22 июня 1941 — 18 ноября 1942): нападение на СССР, оборона Брестской крепости (22.06–конец июля 1941), Смоленские сражения (10.07–10.09.1941), блокада Ленинграда (8.09.1941), битва за Москву (30.09.1941–20.04.1942), начало Сталинградской битвы.",
+          "2. Коренной перелом (19 ноября 1942 — 31 декабря 1943): завершение Сталинградской битвы, Курская битва (5.07–23.08.1943), освобождение Белгорода и Орла (5.08.1943), освобождение Киева.",
+          "3. Полное освобождение СССР в 1944 г.: снятие блокады Ленинграда (27.01.1944), «Багратион» (23.06–29.08.1944, Минск — 3.07.1944), освобождение Западной Украины (июль–август 1944).",
+          "4. Завершающий этап в 1945 г.: освобождение Освенцима (27.01.1945), Берлинская наступательная операция (16.04–8.05.1945), Победа 9 мая 1945 г."
+        ]
+      },
+      {
+        title: "Раздел 5. Геноцид и Холокост в Беларуси",
+        items: [
+          "<strong>Геноцид</strong> — уничтожение группы людей по национальным, этническим, религиозным или политическим признакам (нацисты проводили против евреев, цыган, мирных жителей и советских военнопленных).",
+          "<strong>Холокост</strong> — уничтожение евреев (сжигали, морили голодом, расстреливали, травили газом, использовали газвагены).",
+          "<strong>Гетто</strong> — изолированная часть города, куда нацисты насильно переселяли евреев для последующего уничтожения. В Беларуси было свыше 200 гетто; известные: Минское (мемориал «Яма»), Брестское, Витебское, Барановичское (улицы Лисина, Гагарина, Богдановича, Царюка).",
+          "Крупные лагеря военнопленных: Шталаг-352, Дулаг-131 (всего в лагерях погибло свыше 1 млн пленных).",
+          "Лагерь смерти Тростенец — 206 тыс. жертв.",
+          "Хатынь — 22 марта 1943 г. деревня была сожжена вместе с жителями.",
+          "Общие потери Беларуси — около 3 млн человек.",
+          "5 января 2022 г. — принят Закон Республики Беларусь «О геноциде белорусского народа»."
+        ]
+      }
+    ];
+
+    // ========================================================
+    // 4. ДАННЫЕ ДЛЯ МИНИ-ТЕСТА
+    // ========================================================
+    const QUIZ_QUESTIONS = [
+      {
+        topic: "Барбаросса и 1941",
+        q: "Сколько дивизий вермахта было стянуто к западным границам СССР по плану «Барбаросса»?",
+        options: ["190 дивизий (5,5 млн человек)", "100 дивизий (2 млн человек)", "250 дивизий (8 млн человек)", "120 дивизий (3,5 млн человек)"],
+        correct: 0,
+        exp: "18 декабря 1940 г. утверждена Директива № 21: 190 дивизий (5,5 млн чел.), 3 группы армий — «Север», «Центр», «Юг»."
+      },
+      {
+        topic: "Барбаросса и 1941",
+        q: "Сколько самолётов потеряла советская авиация в первый день войны (22 июня 1941 г.)?",
+        options: ["Около 1200 самолётов", "Около 300 самолётов", "Около 500 самолётов", "Около 2500 самолётов"],
+        correct: 0,
+        exp: "Главный удар группы армий «Центр» пришёлся по Беларуси — в первый же день было потеряно около 1200 самолётов."
+      },
+      {
+        topic: "Барбаросса и 1941",
+        q: "Кто командовал войсками Западного фронта в июне 1941 г.?",
+        options: ["Д.Г. Павлов", "К.К. Рокоссовский", "Г.К. Жуков", "И.С. Конев"],
+        correct: 0,
+        exp: "Войска Западного фронта под командованием Д.Г. Павлова попали в глубокие котлы под Белостоком и Минском."
+      },
+      {
+        topic: "Барбаросса и 1941",
+        q: "Когда пал Минск в начале Великой Отечественной войны?",
+        options: ["28 июня 1941 г.", "28 июля 1941 г.", "22 июня 1941 г.", "10 июля 1941 г."],
+        correct: 0,
+        exp: "Верная дата падения Минска — 28 июня 1941 г. (в исходном конспекте была опечатка «28 июля 1941»)."
+      },
+      {
+        topic: "Основные даты",
+        q: "В какие даты произошло контрнаступление под Москвой?",
+        options: ["5–6 декабря 1941 г.", "5–6 декабря 1942 г.", "30 сентября 1941 г.", "20 апреля 1942 г."],
+        correct: 0,
+        exp: "Контрнаступление под Москвой началось 5–6 декабря 1941 г. (в исходном конспекте была опечатка «1942»)."
+      },
+      {
+        topic: "Периодизация ВМВ и ВОВ",
+        q: "Сколько государств участвовало во Второй мировой войне?",
+        options: ["61 государство", "42 государства", "75 государств", "38 государств"],
+        correct: 0,
+        exp: "ВМВ длилась с 1 сентября 1939 г. по 2 сентября 1945 г., в ней участвовало 61 государство."
+      },
+      {
+        topic: "Периодизация ВМВ и ВОВ",
+        q: "Сколько этапов выделяют в периодизации ВМВ и ВОВ соответственно?",
+        options: ["ВМВ — 5 этапов, ВОВ — 4 этапа", "ВМВ — 4 этапа, ВОВ — 5 этапов", "Обе по 4 этапа", "Обе по 5 этапов"],
+        correct: 0,
+        exp: "ВМВ делится на 5 этапов (1939–1945), ВОВ — на 4 этапа (1941–1945)."
+      },
+      {
+        topic: "Основные даты",
+        q: "Когда была полностью снята блокада Ленинграда?",
+        options: ["27 января 1944 г.", "18 января 1943 г.", "8 сентября 1941 г.", "9 мая 1945 г."],
+        correct: 0,
+        exp: "8.09.1941 — начало блокады, 18.01.1943 — прорыв блокады, 27.01.1944 — полное снятие блокады."
+      },
+      {
+        topic: "Основные даты",
+        q: "Когда был освобождён Минск в ходе операции «Багратион»?",
+        options: ["3 июля 1944 г.", "23 июня 1944 г.", "29 августа 1944 г.", "5 августа 1943 г."],
+        correct: 0,
+        exp: "Операция «Багратион» проходила 23 июня — 29 августа 1944 г., Минск освобождён 3 июля 1944 г."
+      },
+      {
+        topic: "Геноцид и Холокост",
+        q: "Сколько гетто действовало на территории Беларуси в годы войны?",
+        options: ["Свыше 200 гетто", "Около 50 гетто", "Около 100 гетто", "Свыше 1000 гетто"],
+        correct: 0,
+        exp: "В Беларуси было свыше 200 гетто. Известные: Минское («Яма»), Брестское, Витебское, Барановичское."
+      },
+      {
+        topic: "Геноцид и Холокост",
+        q: "Сколько жертв погибло в лагере смерти Тростенец?",
+        options: ["206 тыс. жертв", "50 тыс. жертв", "1 млн жертв", "100 тыс. жертв"],
+        correct: 0,
+        exp: "Лагерь смерти Тростенец унёс жизни 206 тыс. человек."
+      },
+      {
+        topic: "Геноцид и Холокост",
+        q: "Когда был принят Закон Республики Беларусь «О геноциде белорусского народа»?",
+        options: ["5 января 2022 г.", "22 марта 1943 г.", "9 мая 2020 г.", "17 сентября 2021 г."],
+        correct: 0,
+        exp: "Закон РБ «О геноциде белорусского народа» принят 5 января 2022 г."
+      },
+      {
+        topic: "Геноцид и Холокост",
+        q: "Когда деревня Хатынь была сожжена вместе с жителями?",
+        options: ["22 марта 1943 г.", "22 июня 1941 г.", "27 января 1944 г.", "5 августа 1943 г."],
+        correct: 0,
+        exp: "Трагедия Хатыни произошла 22 марта 1943 г."
+      },
+      {
+        topic: "Геноцид и Холокост",
+        q: "Что такое «Приказ о комиссарах»?",
+        options: [
+          "Приказ немедленно расстреливать захваченных советских политработников на месте",
+          "План изъятия продовольствия из Украины и южной России",
+          "План переноса нападения с 15 мая на 22 июня 1941 г.",
+          "План окружения Москвы силами группы армий «Север»"
+        ],
+        correct: 0,
+        exp: "«Приказ о комиссарах» требовал немедленного расстрела захваченных советских политработников."
+      }
+    ];
+
+    // ========================================================
+    // УТИЛИТЫ
+    // ========================================================
+    function shuffleArray(arr) {
+      const copy = [...arr];
+      for (let i = copy.length - 1; i > 0; i--) {
+        const j = Math.floor(Math.random() * (i + 1));
+        [copy[i], copy[j]] = [copy[j], copy[i]];
+      }
+      return copy;
+    }
+
+    function loadCardProgress() {
+      try {
+        const raw = localStorage.getItem('vov_full_cards_progress');
+        return raw ? JSON.parse(raw) : {};
+      } catch (e) {
+        return {};
+      }
+    }
+    function saveCardProgress(obj) {
+      try {
+        localStorage.setItem('vov_full_cards_progress', JSON.stringify(obj));
+      } catch (e) {}
+    }
+
+    // ========================================================
+    // ПЕРЕКЛЮЧЕНИЕ ВКЛАДОК
+    // ========================================================
+    function switchTab(tab) {
+      const tabs = ['flashcards', 'chrono', 'notes', 'quiz'];
+      tabs.forEach(t => {
+        document.getElementById('section-' + t).classList.toggle('hidden', t !== tab);
+        const btn = document.getElementById('tab-' + t);
+        if (t === tab) {
+          btn.className = 'px-3.5 sm:px-5 py-2.5 rounded-xl text-sm font-semibold transition-all border border-sky-400 bg-sky-400 text-slate-950 shadow-lg shadow-sky-500/20';
+        } else {
+          btn.className = 'px-3.5 sm:px-5 py-2.5 rounded-xl text-sm font-semibold transition-all border border-slate-700 bg-slate-800 text-slate-300 hover:bg-slate-700 hover:text-white';
+        }
+      });
+    }
+
+    // ========================================================
+    // ЛОГИКА 1: КАРТОЧКИ
+    // ========================================================
+    const CARD_TOPICS = ['Все темы', 'Основные даты', 'Барбаросса и 1941', 'Периодизация ВМВ и ВОВ', 'Геноцид и Холокост'];
+    let selectedCardTopic = 'Все темы';
+    let cardDeck = [...FLASHCARDS];
+    let cardIndex = 0;
+    let isFlipped = false;
+    let cardProgress = loadCardProgress(); // { id: 'learned' | 'repeat' }
+
+    function renderTopicFilters() {
+      const wrap = document.getElementById('fc-topic-filters');
+      wrap.innerHTML = '';
+      CARD_TOPICS.forEach(topic => {
+        const btn = document.createElement('button');
+        const active = topic === selectedCardTopic;
+        btn.className = active
+          ? 'px-3 py-1.5 rounded-full text-xs sm:text-sm font-semibold border border-sky-400 bg-sky-500/20 text-sky-300 transition-all'
+          : 'px-3 py-1.5 rounded-full text-xs sm:text-sm font-medium border border-slate-700 bg-slate-800 text-slate-400 hover:text-white hover:border-slate-500 transition-all';
+        btn.textContent = topic;
+        btn.onclick = () => {
+          selectedCardTopic = topic;
+          cardDeck = topic === 'Все темы' ? [...FLASHCARDS] : FLASHCARDS.filter(c => c.topic === topic);
+          cardIndex = 0;
+          renderTopicFilters();
+          renderFlashcard();
+        };
+        wrap.appendChild(btn);
+      });
+    }
+
+    function updateCardStats() {
+      const learned = cardDeck.filter(c => cardProgress[c.id] === 'learned').length;
+      const repeat = cardDeck.filter(c => cardProgress[c.id] === 'repeat').length;
+      document.getElementById('fc-learned-count').textContent = `${learned} / ${cardDeck.length}`;
+      document.getElementById('fc-repeat-count').textContent = repeat;
+      const pct = cardDeck.length ? Math.round((learned / cardDeck.length) * 100) : 0;
+      document.getElementById('fc-progress-bar').style.width = pct + '%';
+    }
+
+    function renderFlashcard() {
+      if (cardDeck.length === 0) return;
+      const item = cardDeck[cardIndex];
+      isFlipped = false;
+      document.getElementById('fc-inner').classList.remove('is-flipped');
+
+      document.getElementById('fc-current').textContent = cardIndex + 1;
+      document.getElementById('fc-total').textContent = cardDeck.length;
+      document.getElementById('fc-topic-badge').textContent = item.topic;
+      document.getElementById('fc-back-topic').textContent = item.topic;
+      document.getElementById('fc-front-text').textContent = item.q;
+      document.getElementById('fc-back-text').textContent = item.a;
+
+      const noteEl = document.getElementById('fc-back-note');
+      if (item.note) {
+        noteEl.textContent = '💡 ' + item.note;
+        noteEl.classList.remove('hidden');
+      } else {
+        noteEl.classList.add('hidden');
+      }
+
+      const statusBadge = document.getElementById('fc-status-badge');
+      const st = cardProgress[item.id];
+      if (st === 'learned') {
+        statusBadge.textContent = '✓ Запомнил';
+        statusBadge.className = 'px-2.5 py-1 rounded-lg text-xs font-semibold bg-emerald-500/15 text-emerald-300';
+      } else if (st === 'repeat') {
+        statusBadge.textContent = '↻ Повторить';
+        statusBadge.className = 'px-2.5 py-1 rounded-lg text-xs font-semibold bg-amber-500/15 text-amber-300';
+      } else {
+        statusBadge.className = 'hidden';
+      }
+
+      updateCardStats();
+    }
+
+    function flipFlashcard() {
+      isFlipped = !isFlipped;
+      document.getElementById('fc-inner').classList.toggle('is-flipped', isFlipped);
+    }
+
+    function nextCard() {
+      cardIndex = (cardIndex + 1) % cardDeck.length;
+      renderFlashcard();
+    }
+
+    function prevCard() {
+      cardIndex = (cardIndex - 1 + cardDeck.length) % cardDeck.length;
+      renderFlashcard();
+    }
+
+    function shuffleCards() {
+      cardDeck = shuffleArray(cardDeck);
+      cardIndex = 0;
+      renderFlashcard();
+    }
+
+    function markCard(status) {
+      const item = cardDeck[cardIndex];
+      cardProgress[item.id] = status;
+      saveCardProgress(cardProgress);
+      nextCard();
+    }
+
+    function resetCardProgress() {
+      cardProgress = {};
+      saveCardProgress(cardProgress);
+      renderFlashcard();
+    }
+
+    // ========================================================
+    // ЛОГИКА 2: ХРОНОЛОГИЯ
+    // ========================================================
+    let chronoMode = 'main14';
+    let chronoItems = [];
+    let chronoCorrectOrder = [];
+    let chronoChecked = false;
+    let dragSourceIndex = null;
+
+    function setChronoMode(mode) {
+      chronoMode = mode;
+      newChronoTask();
+    }
+
+    function newChronoTask() {
+      chronoChecked = false;
+      document.getElementById('chrono-result').classList.add('hidden');
+
+      let source;
+      if (chronoMode === 'mix7') {
+        source = shuffleArray(CHRONO_DATASETS.main14).slice(0, 7);
+      } else {
+        source = [...CHRONO_DATASETS[chronoMode]];
+      }
+
+      chronoCorrectOrder = [...source].sort((a, b) => a.id - b.id);
+      chronoItems = shuffleArray(source);
+      if (chronoItems.length > 1 && chronoItems.every((item, i) => item.id === chronoCorrectOrder[i].id)) {
+        chronoItems.reverse();
+      }
+
+      renderChronoList();
+    }
+
+    function renderChronoList() {
+      const container = document.getElementById('chrono-list');
+      container.innerHTML = '';
+
+      chronoItems.forEach((item, index) => {
+        const isCorrectPos = chronoChecked && item.id === chronoCorrectOrder[index].id;
+        const isWrongPos = chronoChecked && !isCorrectPos;
+
+        let borderClass = 'border-slate-700 bg-slate-800 hover:border-slate-500';
+        let badgeClass = 'bg-slate-900 text-slate-300 border-slate-700';
+
+        if (isCorrectPos) {
+          borderClass = 'border-emerald-500/70 bg-emerald-500/10';
+          badgeClass = 'bg-emerald-500/20 text-emerald-300 border-emerald-500/40';
+        } else if (isWrongPos) {
+          borderClass = 'border-red-500/70 bg-red-500/10';
+          badgeClass = 'bg-red-500/20 text-red-300 border-red-500/40';
+        }
+
+        const row = document.createElement('div');
+        row.draggable = true;
+        row.dataset.index = index;
+        row.className = `flex items-center gap-3 p-3 sm:p-4 rounded-xl border transition-all cursor-grab active:cursor-grabbing ${borderClass}`;
+
+        row.addEventListener('dragstart', function(e) {
+          dragSourceIndex = Number(this.dataset.index);
+          this.classList.add('dragging');
+          e.dataTransfer.effectAllowed = 'move';
+        });
+        row.addEventListener('dragover', function(e) {
+          e.preventDefault();
+          this.classList.add('drag-over');
+        });
+        row.addEventListener('dragleave', function() {
+          this.classList.remove('drag-over');
+        });
+        row.addEventListener('drop', function(e) {
+          e.preventDefault();
+          this.classList.remove('drag-over');
+          const targetIndex = Number(this.dataset.index);
+          if (dragSourceIndex === null || dragSourceIndex === targetIndex) return;
+          const [moved] = chronoItems.splice(dragSourceIndex, 1);
+          chronoItems.splice(targetIndex, 0, moved);
+          if (chronoChecked) {
+            chronoChecked = false;
+            document.getElementById('chrono-result').classList.add('hidden');
+          }
+          renderChronoList();
+        });
+        row.addEventListener('dragend', function() {
+          this.classList.remove('dragging');
+          document.querySelectorAll('#chrono-list > div').forEach(el => el.classList.remove('drag-over'));
+          dragSourceIndex = null;
+        });
+
+        const dateHTML = chronoChecked
+          ? `<div class="text-xs sm:text-sm font-semibold mt-1 ${isCorrectPos ? 'text-emerald-300' : 'text-amber-300'}">${item.date}</div>`
+          : '';
+
+        row.innerHTML = `
+          <div class="w-8 h-8 rounded-lg border flex items-center justify-center text-sm font-bold shrink-0 ${badgeClass}">
+            ${index + 1}
+          </div>
+          <div class="flex-1 min-w-0">
+            <div class="text-sm sm:text-base font-medium text-white leading-snug">${item.text}</div>
+            ${dateHTML}
+          </div>
+          <div class="flex flex-col gap-1 shrink-0">
+            <button type="button" onclick="moveChronoItem(${index}, -1)" ${index === 0 ? 'disabled' : ''}
+              class="w-8 h-7 rounded-md bg-slate-900 border border-slate-700 text-slate-300 hover:text-white hover:border-sky-400 disabled:opacity-30 disabled:cursor-not-allowed text-xs flex items-center justify-center transition-colors">▲</button>
+            <button type="button" onclick="moveChronoItem(${index}, 1)" ${index === chronoItems.length - 1 ? 'disabled' : ''}
+              class="w-8 h-7 rounded-md bg-slate-900 border border-slate-700 text-slate-300 hover:text-white hover:border-sky-400 disabled:opacity-30 disabled:cursor-not-allowed text-xs flex items-center justify-center transition-colors">▼</button>
+          </div>
+        `;
+        container.appendChild(row);
+      });
+    }
+
+    function moveChronoItem(index, delta) {
+      const target = index + delta;
+      if (target < 0 || target >= chronoItems.length) return;
+      [chronoItems[index], chronoItems[target]] = [chronoItems[target], chronoItems[index]];
+      if (chronoChecked) {
+        chronoChecked = false;
+        document.getElementById('chrono-result').classList.add('hidden');
+      }
+      renderChronoList();
+    }
+
+    function checkChronoOrder() {
+      chronoChecked = true;
+      let score = 0;
+      chronoItems.forEach((item, i) => {
+        if (item.id === chronoCorrectOrder[i].id) score++;
+      });
+      const total = chronoItems.length;
+      const box = document.getElementById('chrono-result');
+      box.classList.remove('hidden');
+
+      if (score === total) {
+        box.className = 'p-3.5 rounded-xl border border-emerald-500/50 bg-emerald-500/15 text-emerald-300 text-sm sm:text-base font-bold text-center';
+        box.textContent = `🎉 Отлично! ${score}/${total} — все события расположены верно!`;
+      } else {
+        box.className = 'p-3.5 rounded-xl border border-red-500/40 bg-red-500/10 text-red-300 text-sm sm:text-base font-semibold text-center';
+        box.textContent = `Результат: ${score}/${total}. Зелёным отмечены верные позиции, красным — ошибки.`;
+      }
+      renderChronoList();
+    }
+
+    function showCorrectChrono() {
+      chronoItems = [...chronoCorrectOrder];
+      chronoChecked = true;
+      const box = document.getElementById('chrono-result');
+      box.classList.remove('hidden');
+      box.className = 'p-3.5 rounded-xl border border-sky-500/50 bg-sky-500/10 text-sky-300 text-sm sm:text-base font-semibold text-center';
+      box.textContent = 'Показан правильный хронологический порядок с точными датами.';
+      renderChronoList();
+    }
+
+    // ========================================================
+    // ЛОГИКА 3: КОНСПЕКТ И ШПАРГАЛКА
+    // ========================================================
+    function renderNotes() {
+      const q = document.getElementById('notes-search').value.toLowerCase().trim();
+      const container = document.getElementById('notes-container');
+
+      const html = NOTES_SECTIONS.map(sec => {
+        const filteredItems = sec.items.filter(item =>
+          item.toLowerCase().includes(q) || sec.title.toLowerCase().includes(q)
+        );
+        if (filteredItems.length === 0) return '';
+        return `
+          <div class="bg-slate-800 border border-slate-700 rounded-2xl p-5 sm:p-6 shadow-xl">
+            <h3 class="text-base sm:text-lg font-bold text-sky-400 mb-3 pb-2 border-b border-slate-700">
+              ${sec.title}
+            </h3>
+            <ul class="space-y-2.5 text-sm sm:text-base text-slate-200 leading-relaxed">
+              ${filteredItems.map(i => `<li class="flex items-start gap-2.5"><span class="text-sky-400 mt-1 shrink-0">•</span><span>${i}</span></li>`).join('')}
+            </ul>
+          </div>
+        `;
+      }).join('');
+
+      container.innerHTML = html || `
+        <div class="bg-slate-800 border border-slate-700 rounded-2xl p-8 text-center text-slate-400">
+          По запросу «${q}» ничего не найдено.
+        </div>
+      `;
+    }
+
+    // ========================================================
+    // ЛОГИКА 4: МИНИ-ТЕСТ
+    // ========================================================
+    let quizDeck = [];
+    let qzIndex = 0;
+    let qzCorrect = 0;
+    let qzWrong = 0;
+
+    function startQuiz() {
+      quizDeck = shuffleArray(QUIZ_QUESTIONS);
+      qzIndex = 0;
+      qzCorrect = 0;
+      qzWrong = 0;
+      renderQuizQuestion();
+    }
+
+    function renderQuizQuestion() {
+      const total = quizDeck.length;
+      document.getElementById('qz-total').textContent = total;
+      document.getElementById('qz-correct').textContent = qzCorrect;
+      document.getElementById('qz-wrong').textContent = qzWrong;
+
+      const optsDiv = document.getElementById('qz-options');
+      const expDiv = document.getElementById('qz-explanation');
+      const nextBtn = document.getElementById('qz-next-btn');
+
+      if (qzIndex >= total) {
+        document.getElementById('qz-index').textContent = total;
+        document.getElementById('qz-progress').style.width = '100%';
+        document.getElementById('qz-topic').textContent = 'Тест завершён!';
+        document.getElementById('qz-question').textContent = `Ваш результат: ${qzCorrect} из ${total} (${Math.round(qzCorrect / total * 100)}%)`;
+        optsDiv.innerHTML = '';
+        expDiv.classList.remove('hidden');
+        expDiv.textContent = qzCorrect === total
+          ? 'Превосходно! Вы отлично знаете все даты, цифры и термины к зачёту!'
+          : 'Нажмите «Начать заново», чтобы закрепить материал и улучшить результат.';
+        nextBtn.classList.add('hidden');
+        return;
+      }
+
+      const item = quizDeck[qzIndex];
+      document.getElementById('qz-index').textContent = qzIndex + 1;
+      document.getElementById('qz-progress').style.width = Math.round((qzIndex / total) * 100) + '%';
+      document.getElementById('qz-topic').textContent = item.topic;
+      document.getElementById('qz-question').textContent = item.q;
+      expDiv.classList.add('hidden');
+      nextBtn.classList.add('hidden');
+
+      const correctText = item.options[item.correct];
+      const shuffledOpts = shuffleArray(item.options);
+
+      optsDiv.innerHTML = '';
+      shuffledOpts.forEach(opt => {
+        const btn = document.createElement('button');
+        btn.className = 'w-full text-left px-4 py-3.5 rounded-xl bg-slate-900 border border-slate-700 text-slate-200 hover:border-sky-400 hover:bg-slate-700/60 transition-all text-sm sm:text-base leading-snug';
+        btn.textContent = opt;
+        btn.onclick = () => selectQuizOption(btn, opt === correctText, correctText, item.exp);
+        optsDiv.appendChild(btn);
+      });
+    }
+
+    function selectQuizOption(clickedBtn, isCorrect, correctText, explanation) {
+      const allBtns = document.querySelectorAll('#qz-options button');
+      allBtns.forEach(b => {
+        b.disabled = true;
+        b.classList.remove('hover:border-sky-400', 'hover:bg-slate-700/60');
+        if (b.textContent === correctText) {
+          b.className = 'w-full text-left px-4 py-3.5 rounded-xl bg-emerald-500/15 border border-emerald-500 text-emerald-300 font-semibold text-sm sm:text-base leading-snug';
+        }
+      });
+
+      if (isCorrect) {
+        qzCorrect++;
+      } else {
+        qzWrong++;
+        clickedBtn.className = 'w-full text-left px-4 py-3.5 rounded-xl bg-red-500/15 border border-red-500 text-red-300 text-sm sm:text-base leading-snug';
+      }
+
+      document.getElementById('qz-correct').textContent = qzCorrect;
+      document.getElementById('qz-wrong').textContent = qzWrong;
+
+      const expDiv = document.getElementById('qz-explanation');
+      expDiv.innerHTML = `<strong class="text-amber-300">Пояснение:</strong> ${explanation}`;
+      expDiv.classList.remove('hidden');
+      document.getElementById('qz-next-btn').classList.remove('hidden');
+    }
+
+    function nextQuizQuestion() {
+      qzIndex++;
+      renderQuizQuestion();
+    }
+
+    // Инициализация при загрузке страницы
+    window.addEventListener('DOMContentLoaded', () => {
+      renderTopicFilters();
+      renderFlashcard();
+      newChronoTask();
+      renderNotes();
+      startQuiz();
+    });
+  </script>
+</body>
+</html>
